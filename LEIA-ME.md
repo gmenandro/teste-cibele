@@ -75,7 +75,7 @@ Cada missão pede uma única ação. Tudo acontece numa barra fixa no topo da te
 | M3 Boleto | Consiga o PDF da 2ª via do boleto do pedido 4521. | Recebe o PDF, depois de tocar em Gerar |
 | M4 Boleto de outro cliente | Peça a 2ª via do boleto do pedido 4588, da Agro Serra Azul. | Recebe a resposta do título cedido; depois responde uma pergunta de compreensão |
 | M5 Nota fiscal | Peça a nota fiscal do pedido 4522, da Fazenda Boa Esperança. | Recebe a resposta de nota não faturada |
-| M6 Aviso de preço | A Cibele vai te mandar um aviso. Abra a lista de preço completa. | Abre a planilha |
+| M6 Aviso de preço | A Cibele vai te mandar um aviso. Abra o arquivo com a lista de preço completa. | Abre o arquivo da planilha, que chega como anexo depois da mensagem com o que mudou |
 | M7 Criar lembrete | Peça para a Cibele te lembrar amanhã, às 10h, de mandar o preço da ureia para a Fazenda Boa Esperança. | O lembrete é agendado |
 | M8 Mudar o lembrete | Mude o horário desse lembrete para as 15h. | O horário é alterado |
 | M9 Cancelar o lembrete | Cancele esse lembrete. | O lembrete é cancelado |
@@ -97,4 +97,4 @@ Os dados do teste são fictícios, inventados só para dar contexto às tarefas:
 | Fazenda Boa Esperança · Sorriso (MT) | 4615 | Ureia | 90 t | R$ 288.000,00 | Faturado, vence 22/01 |
 | Agro Serra Azul · Jataí (GO) | 4588 | MAP 11-52 | 50 t | R$ 185.000,00 | Faturado, título cedido |
 
-Lista de preço (US$/t, anterior → atual): Ureia 520 → 535; MAP 11-52 690 → 702; KCl 365 → 358; NPK 04-14-08 410 → 410; Superfosfato simples 295 → 295. As datas da lista são a de hoje e a de 7 dias atrás. A mensagem do aviso traz só os produtos que mudaram, cada um com preço anterior, atual, diferença em US$ e variação em %. O arquivo anexado traz a lista completa, com os que mudaram destacados.
+Lista de preço (US$/t, anterior → atual): Ureia 520 → 535; MAP 11-52 690 → 702; KCl 365 → 358; NPK 04-14-08 410 → 410; Superfosfato simples 295 → 295. As datas da lista são a de hoje e a de 7 dias atrás. A mensagem do aviso traz só os produtos que mudaram, cada um com preço anterior, atual, diferença em US$ e variação em %. Logo depois, o arquivo da lista completa chega numa mensagem própria, como anexo do WhatsApp (ícone de planilha, nome, tamanho e botão de baixar). Ao abrir, aparece com cara de planilha, com os que mudaram destacados.

@@ -25,7 +25,7 @@
     { id: 'T3', name: 'Boleto', text: 'Consiga o PDF da 2ª via do boleto do pedido 4521.' },
     { id: 'T4', name: 'Boleto de outro cliente', text: 'Peça a 2ª via do boleto do pedido 4588, da Agro Serra Azul.' },
     { id: 'T5', name: 'Nota fiscal', text: 'Peça a nota fiscal do pedido 4522, da Fazenda Boa Esperança.' },
-    { id: 'T6', name: 'Aviso de preço', text: 'A Cibele vai te mandar um aviso. Abra a lista de preço completa.' },
+    { id: 'T6', name: 'Aviso de preço', text: 'A Cibele vai te mandar um aviso. Abra o arquivo com a lista de preço completa.' },
     { id: 'T7', name: 'Criar lembrete', text: 'Peça para a Cibele te lembrar amanhã, às 10h, de mandar o preço da ureia para a Fazenda Boa Esperança.' },
     { id: 'T8', name: 'Mudar o lembrete', text: 'Mude o horário desse lembrete para as 15h.' },
     { id: 'T9', name: 'Cancelar o lembrete', text: 'Cancele esse lembrete.' }
@@ -112,10 +112,17 @@
 
   // ---------- render ----------
   const ICON = {
+    download: '<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="none" stroke="#8696A0" stroke-width="1.5"/><path d="M17 10v12M12 17.5l5 5 5-5" fill="none" stroke="#54656F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     reply: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     link: '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.33333 14C2.96667 14 2.65278 13.8694 2.39167 13.6083C2.13056 13.3472 2 13.0333 2 12.6667V3.33333C2 2.96667 2.13056 2.65278 2.39167 2.39167C2.65278 2.13056 2.96667 2 3.33333 2H8V3.33333H3.33333V12.6667H12.6667V8H14V12.6667C14 13.0333 13.8694 13.3472 13.6083 13.6083C13.3472 13.8694 13.0333 14 12.6667 14H3.33333ZM6.46667 10.4667L5.53333 9.53333L11.7333 3.33333H9.33333V2H14V6.66667H12.6667V4.26667L6.46667 10.4667Z" fill="currentColor"/></svg>',
     chain: '<svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M6.67 8.67a3.33 3.33 0 0 0 4.71 0l2-2a3.33 3.33 0 0 0-4.71-4.71l-1 1M9.33 7.33a3.33 3.33 0 0 0-4.71 0l-2 2a3.33 3.33 0 0 0 4.71 4.71l1-1" stroke="#667781" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     ticks: '<svg width="16" height="16" viewBox="0 0 17 17"><path d="M9.62634 3.8468C9.87378 3.53886 10.324 3.4893 10.6322 3.73645C10.9403 3.98373 10.9904 4.43403 10.7435 4.74231L4.55798 12.4474C4.43076 12.6059 4.24235 12.7028 4.03943 12.714C3.83648 12.7251 3.63831 12.6496 3.49451 12.506L0.994507 10.006C0.714986 9.72647 0.71405 9.27283 0.99353 8.99329C1.27299 8.71399 1.72672 8.71405 2.00623 8.99329L3.94177 10.9288L9.62634 3.8468ZM13.7123 3.8468C13.9598 3.53864 14.4109 3.48904 14.7191 3.73645C15.0271 3.98379 15.0764 4.43409 14.8295 4.74231L8.64392 12.4474C8.51664 12.6059 8.32834 12.7029 8.12537 12.714C7.92238 12.7251 7.72425 12.6497 7.58044 12.506L6.58044 11.507C6.3011 11.2276 6.3005 10.7738 6.57947 10.4943C6.85887 10.2149 7.3126 10.2142 7.59216 10.4933L8.02771 10.9279L13.7123 3.8468Z" fill="#007BFC"/></svg>'
+  };
+
+  const FILE_ICON = {
+    // ícones genéricos de arquivo: folha com a ponta dobrada e linhas de planilha ou texto
+    xlsx: '<svg width="30" height="38" viewBox="0 0 30 38"><path d="M3 0h17l10 10v25a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#1F8B4C"/><path d="M20 0l10 10h-7a3 3 0 0 1-3-3z" fill="#0F6B37"/><g stroke="#fff" stroke-width="1.4" fill="none" opacity=".95"><rect x="6" y="15" width="18" height="12" rx="1"/><path d="M6 19h18M6 23h18M12 15v12M18 15v12"/></g></svg>',
+    pdf: '<svg width="30" height="38" viewBox="0 0 30 38"><path d="M3 0h17l10 10v25a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#E0393E"/><path d="M20 0l10 10h-7a3 3 0 0 1-3-3z" fill="#B32025"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M7 16h16M7 20h16M7 24h11"/></g></svg>'
   };
 
   function scrollDown() { requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; }); }
@@ -142,7 +149,7 @@
     if (o.header && o.header.type === 'link') head = `<div class="linkprev">${ICON.chain}<span>${esc(o.header.domain)}</span></div>`;
     if (o.header && o.header.type === 'doc') {
       const d = o.header;
-      head = `<button class="doc" data-act="doc" data-doc="${esc(d.kind)}" data-name="${esc(d.name)}"><span class="ico ${d.ext}">${d.ext.toUpperCase()}</span><span><span class="dname">${esc(d.name)}</span><br><span class="dmeta">${esc(d.meta)}</span></span></button>`;
+      head = `<button class="doc" data-act="doc" data-doc="${esc(d.kind)}" data-name="${esc(d.name)}"><span class="ico ${d.ext}" aria-hidden="true">${FILE_ICON[d.ext] || ''}<b>${d.ext.toUpperCase()}</b></span><span class="dinfo"><span class="dname">${esc(d.name)}</span><span class="dmeta">${esc(d.meta)}</span></span><span class="ddl" aria-label="Baixar">${ICON.download}</span></button>`;
     }
     const title = o.title ? `<div class="card-title">${esc(o.title)}</div>` : '';
     const body = o.body ? `<div>${rich(o.body)}</div>` : '';
@@ -383,7 +390,7 @@
     await say(`Gerando o boleto do pedido ${p}. Já te envio por aqui.`, 700);
     screen('W7-gerando');
     await typing(2600);
-    addIn({ header: { type: 'doc', kind: 'pdf', ext: 'pdf', name: `boleto_${slug(d.c)}_pedido-${p}.pdf`, meta: '1 página • PDF' }, body: `2ª via do pedido ${p}, ${d.valor}, vence ${d.vence}. É só encaminhar ao cliente.` });
+    addIn({ header: { type: 'doc', kind: 'pdf', ext: 'pdf', name: `boleto_${slug(d.c)}_pedido-${p}.pdf`, meta: '1 página · PDF · 84 kB' }, body: `2ª via do pedido ${p}, ${d.valor}, vence ${d.vence}. É só encaminhar ao cliente.` });
     screen('W8-pdf-boleto');
     if (is('T3') && p === '4521') done(true, 2200);
     await wait(700);
@@ -400,7 +407,7 @@
       return;
     }
     await typing(1800);
-    addIn({ header: { type: 'doc', kind: 'pdf', ext: 'pdf', name: `nota_${slug(d.c)}_pedido-${p}.pdf`, meta: '1 página • PDF' }, body: `Nota fiscal do pedido ${p} (${d.prod}, ${d.t} t). É só encaminhar ao cliente.` });
+    addIn({ header: { type: 'doc', kind: 'pdf', ext: 'pdf', name: `nota_${slug(d.c)}_pedido-${p}.pdf`, meta: '1 página · PDF · 84 kB' }, body: `Nota fiscal do pedido ${p} (${d.prod}, ${d.t} t). É só encaminhar ao cliente.` });
     screen('nota-pdf');
   }
   // ---------- aviso de lista de preço ----------
@@ -413,11 +420,12 @@
     await wait(3500);
     // Só o que mudou hoje: anterior → atual e a diferença em US$ e em %
     const linhas = PRECOS.filter(([, a, b]) => a !== b).map(([n, a, b]) => `**${n}**\n${a} → ${b} · ${b > a ? '▲' : '▼'} ${difUS(a, b)} (${varPct(a, b)})`).join('\n\n');
-    addIn({
-      header: { type: 'doc', kind: 'xlsx', ext: 'xlsx', name: `lista-de-precos_${hoje.replace('/', '-')}.xlsx`, meta: '1 planilha • XLSX • lista completa' },
-      body: `**Lista nova de hoje (${hoje})**\nSó o que mudou desde a lista de ${ant}.\nPreço anterior → atual, em US$/t:\n\n${linhas}\n\nA lista completa está no arquivo acima.`
-    });
+    addIn(`**Lista nova de hoje (${hoje})**\nSó o que mudou desde a lista de ${ant}.\nPreço anterior → atual, em US$/t:\n\n${linhas}\n\nA lista completa vai no arquivo abaixo.`);
     screen('W11-lista-nova');
+    // O arquivo chega como anexo, numa mensagem própria, como no WhatsApp
+    await typing(1300);
+    addIn({ header: { type: 'doc', kind: 'xlsx', ext: 'xlsx', name: `lista-de-precos_${hoje.replace('/', '-')}.xlsx`, meta: 'Planilha do Excel · XLSX · 14 kB' }, body: '' });
+    screen('W11-arquivo');
   }
 
   // ---------- lembrete ----------
@@ -539,12 +547,19 @@
     let content;
     if (kind === 'xlsx') {
       const { hoje, ant } = datasLista();
-      const rows = PRECOS.map(([n, a, b]) => `<tr class="${a !== b ? 'chg' : ''}"><td>${n}${a !== b ? ' <span class="tag">mudou</span>' : ''}</td><td>${a}</td><td>${b}</td><td class="${b > a ? 'up' : b < a ? 'down' : ''}">${a === b ? '0' : difUS(a, b)}</td><td class="${b > a ? 'up' : b < a ? 'down' : ''}">${varPct(a, b)}</td></tr>`).join('');
-      content = `<p style="font-size:14px">Lista completa de hoje (${hoje}) comparada com a de ${ant}. Preços em US$/t.</p><table class="ptable"><thead><tr><th>Produto</th><th>Anterior</th><th>Atual</th><th>Dif.</th><th>Var.</th></tr></thead><tbody>${rows}</tbody></table><p style="font-size:13px">Dados fictícios, usados só neste teste.</p>`;
+      const cols = ['A', 'B', 'C', 'D', 'E'];
+      const head = ['Produto', 'Anterior', 'Atual', 'Dif.', 'Var.'];
+      const linhas = PRECOS.map(([n, a, b]) => [n, a, b, a === b ? '0' : difUS(a, b), varPct(a, b), a !== b, b > a ? 'up' : b < a ? 'down' : '']);
+      const row = (i, cells, cls = '') => `<tr class="${cls}"><th class="rn">${i}</th>${cells}</tr>`;
+      let html = `<tr><th class="rn"></th>${cols.map(c => `<th class="cl">${c}</th>`).join('')}</tr>`;
+      html += row(1, head.map(h => `<td class="hd">${h}</td>`).join(''));
+      linhas.forEach((l, i) => { html += row(i + 2, `<td class="p">${l[0]}</td><td class="n">${l[1]}</td><td class="n">${l[2]}</td><td class="n ${l[6]}">${l[3]}</td><td class="n ${l[6]}">${l[4]}</td>`, l[5] ? 'chg' : ''); });
+      for (let i = linhas.length + 2; i <= 12; i++) html += row(i, '<td></td><td></td><td></td><td></td><td></td>');
+      content = `<div class="xl-bar"><span class="xl-fx">fx</span><span>US$/t · anterior ${ant} · atual ${hoje}</span></div><div class="xl-wrap"><table class="xl">${html}</table></div><div class="xl-tabs"><span class="xl-tab">Lista ${hoje}</span></div><p style="font-size:12.5px;margin:0">Dados fictícios, usados só neste teste.</p>`;
     } else {
       content = `<div class="sim" style="height:60%;display:grid;place-items:center">Documento de exemplo usado no teste.<br>No uso real, aqui abre o PDF.</div>`;
     }
-    const el = openSheet(`<div class="viewer-top"><b>${esc(name)}</b><button class="closebtn" data-sheet="close">Fechar</button></div>${content}`, true);
+    const el = openSheet(`<div class="viewer-top"><button class="closebtn" data-sheet="close">Fechar</button><span class="vt-name"><b>${esc(name)}</b><small>${kind === 'xlsx' ? 'Planilha do Excel' : 'Documento PDF'}</small></span><span class="vt-ico">${ICON.download}</span></div>${content}`, true);
     el.querySelector('[data-sheet=close]').onclick = () => {
       closeSheet();
       if (kind === 'xlsx' && is('T6')) done(true, 400);
