@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F7F5F3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Teste · Agente Comercial da Cibele</title>
+<meta name="claude:search" content="Protótipo funcional de um chat no estilo WhatsApp com a assistente Cibele, usado num teste de usabilidade. O participante faz nove missões curtas, uma ação de cada vez, como pedir a carteira de um cliente, gerar a 2ª via de um boleto e agendar um lembrete, e depois responde notas de facilidade e o questionário SUS. Funciona no navegador do celular, sem instalar nada.">
+
+<link rel="icon" href="assets/cibele.png">
+<link rel="apple-touch-icon" href="assets/cibele.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="phone">
+
+  <!-- Tela inicial -->
+  <section id="start" class="screen active">
+    <div class="start-wrap">
+      <div class="start-head">
+        <img src="assets/cibele.png" alt="" class="start-avatar">
+        <h1>Teste da Cibele no WhatsApp</h1>
+      </div>
+      <p>São <b>9 missões curtas</b>, uma de cada vez, em uns 20 minutos. Escreva como no dia a dia: quem está sendo testada é a Cibele, não você.</p>
+      <p class="start-note">Dados fictícios. Registramos só o que você faz no teste, pelo seu código.</p>
+      <label for="pcode">Seu código de participante</label>
+      <input id="pcode" autocomplete="off" autocapitalize="characters" placeholder="Ex.: S1" maxlength="8">
+      <button id="btn-start" class="primary">Começar</button>
+    </div>
+  </section>
+
+  <!-- Chat -->
+  <section id="chat" class="screen">
+    <div id="mission" class="mission" hidden><div id="m-inner"></div></div>
+    <header class="wa-header">
+      <button class="hbtn" data-act="noop" data-what="voltar" aria-label="Voltar">
+        <svg width="12" height="20" viewBox="0 0 7 11"><path d="M6.7925 9.69833L2.59417 5.5L6.7925 1.2925L5.5 0L0 5.5L5.5 11L6.7925 9.69833Z" fill="#081015"/></svg>
+      </button>
+      <img src="assets/cibele.png" alt="" class="h-avatar">
+      <div class="h-name">
+        <div class="h-title">Cibele
+          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M15.6667 8L14.04 6.14L14.2667 3.68L11.86 3.13333L10.6 1L8.33333 1.97333L6.06667 1L4.80667 3.12667L2.4 3.66667L2.62667 6.13333L1 8L2.62667 9.86L2.4 12.3267L4.80667 12.8733L6.06667 15L8.33333 14.02L10.6 14.9933L11.86 12.8667L14.2667 12.32L14.04 9.86L15.6667 8ZM7.06 11.1467L4.52667 8.60667L5.51333 7.62L7.06 9.17333L10.96 5.26L11.9467 6.24667L7.06 11.1467Z" fill="#0096DE"/></svg>
+        </div>
+        <div class="h-sub">Conta comercial</div>
+      </div>
+      <button class="hbtn" data-act="noop" data-what="menu" aria-label="Mais opções">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 8C13.1 8 14 7.1 14 6C14 4.9 13.1 4 12 4C10.9 4 10 4.9 10 6C10 7.1 10.9 8 12 8ZM12 10C10.9 10 10 10.9 10 12C10 13.1 10.9 14 12 14C13.1 14 14 13.1 14 12C14 10.9 13.1 10 12 10ZM12 16C10.9 16 10 16.9 10 18C10 19.1 10.9 20 12 20C13.1 20 14 19.1 14 18C14 16.9 13.1 16 12 16Z" fill="#081015"/></svg>
+      </button>
+    </header>
+    <main id="msgs" class="msgs" aria-live="polite"></main>
+    <footer class="inputbar">
+      <button class="ibtn" data-act="noop" data-what="anexo" aria-label="Anexar">
+        <svg width="30" height="30" viewBox="0 0 32 32"><path d="M15.9998 6.09937C16.4968 6.09937 16.9001 6.50279 16.9002 6.99976V15.0994H24.9998C25.4968 15.0994 25.9001 15.5028 25.9002 15.9998C25.9002 16.4968 25.4969 16.9001 24.9998 16.9001H16.9002V24.9998C16.9002 25.4968 16.4969 25.9001 15.9998 25.9001C15.5028 25.9 15.0994 25.4967 15.0994 24.9998V16.9001H6.9998C6.50283 16.9 6.09941 16.4967 6.09941 15.9998C6.09952 15.5029 6.5029 15.0995 6.9998 15.0994H15.0994V6.99976C15.0995 6.50285 15.5029 6.09947 15.9998 6.09937Z" fill="#0A0A0A"/></svg>
+      </button>
+      <div class="field">
+        <textarea id="txt" rows="1" placeholder="" aria-label="Mensagem"></textarea>
+      </div>
+      <button class="ibtn" id="btn-cam" data-act="noop" data-what="camera" aria-label="Câmera">
+        <svg width="30" height="30" viewBox="0 0 32 32"><path d="M17.7615 6.19995C18.4948 6.19995 19.1918 6.52209 19.6667 7.08081L20.3484 7.88257C20.5193 8.08364 20.77 8.19989 21.0339 8.19995H24.7498C26.4342 8.19995 27.7995 9.56538 27.7996 11.2498V21.2498C27.7996 22.9342 26.4342 24.2996 24.7498 24.2996H7.24976C5.56538 24.2995 4.19995 22.9342 4.19995 21.2498V11.2498C4.20006 9.56544 5.56544 8.20006 7.24976 8.19995H10.9626C11.2266 8.19995 11.4772 8.08369 11.6482 7.88257L12.3298 7.08081C12.8047 6.52202 13.5018 6.20001 14.2351 6.19995H17.7615ZM14.2351 7.79956C13.9713 7.79962 13.7205 7.91593 13.5496 8.11694L12.8679 8.9187C12.393 9.47755 11.6961 9.79956 10.9626 9.79956H7.24976C6.4491 9.79967 5.79967 10.4491 5.79956 11.2498V21.2498C5.79956 22.0505 6.44903 22.6998 7.24976 22.7H24.7498C25.5506 22.7 26.2 22.0506 26.2 21.2498V11.2498C26.1998 10.449 25.5505 9.79956 24.7498 9.79956H21.0339C20.3006 9.7995 19.6036 9.4775 19.1287 8.9187L18.447 8.11694C18.2761 7.916 18.0253 7.79956 17.7615 7.79956H14.2351ZM15.9978 11.2C18.7863 11.2 21.0473 13.4603 21.0476 16.2488C21.0476 19.0375 18.7865 21.2986 15.9978 21.2986C13.2094 21.2983 10.949 19.0373 10.949 16.2488C10.9493 13.4605 13.2096 11.2003 15.9978 11.2ZM15.9978 12.7996C14.0932 12.7999 12.5489 14.3442 12.5486 16.2488C12.5486 18.1536 14.093 19.6987 15.9978 19.699C17.9028 19.699 19.448 18.1538 19.448 16.2488C19.4477 14.344 17.9027 12.7996 15.9978 12.7996Z" fill="#0A0A0A"/></svg>
+      </button>
+      <button class="ibtn" id="btn-mic" data-act="noop" data-what="audio" aria-label="Gravar áudio">
+        <svg width="30" height="30" viewBox="0 0 32 32"><path d="M22.9994 15C23.4412 15 23.7991 15.3581 23.7992 15.7998C23.7992 16.8241 23.5974 17.8388 23.2055 18.7852C22.8135 19.7313 22.2392 20.5912 21.515 21.3154C20.7909 22.0396 19.9309 22.6139 18.9848 23.0059C18.286 23.2953 17.5499 23.4803 16.8002 23.5576V26C16.8002 26.4417 16.442 26.7996 16.0004 26.7998C15.5586 26.7998 15.1996 26.4418 15.1996 26V23.5576C14.4497 23.4803 13.7131 23.2954 13.0141 23.0059C12.068 22.6139 11.2079 22.0396 10.4838 21.3154C9.7597 20.5913 9.18531 19.7312 8.79337 18.7852C8.40144 17.8389 8.19962 16.824 8.19962 15.7998C8.19972 15.3581 8.55775 15.0001 8.99942 15C9.44118 15 9.79912 15.3581 9.79922 15.7998C9.79922 16.6139 9.95939 17.4207 10.2709 18.1729C10.5824 18.9249 11.04 19.608 11.6156 20.1836C12.1912 20.7592 12.8743 21.2167 13.6264 21.5283C14.3785 21.8399 15.1853 22 15.9994 22C16.8136 22 17.6203 21.8399 18.3725 21.5283C19.1246 21.2167 19.8075 20.7593 20.3832 20.1836C20.9589 19.6079 21.4164 18.925 21.7279 18.1729C22.0395 17.4207 22.1996 16.614 22.1996 15.7998C22.1997 15.3581 22.5577 15.0001 22.9994 15ZM15.9994 4C18.3742 4 20.2991 5.92507 20.2992 8.2998V15.7998C20.2992 18.1746 18.3742 20.0996 15.9994 20.0996C13.6247 20.0995 11.6996 18.1746 11.6996 15.7998V8.2998C11.6997 5.92514 13.6248 4.00011 15.9994 4ZM15.9994 5.59961C14.5084 5.59971 13.2993 6.80879 13.2992 8.2998V15.7998C13.2992 17.2909 14.5083 18.4999 15.9994 18.5C17.4906 18.5 18.6996 17.291 18.6996 15.7998V8.2998C18.6995 6.80873 17.4905 5.59961 15.9994 5.59961Z" fill="#0A0A0A"/></svg>
+      </button>
+      <button class="sendbtn" id="btn-send" data-act="send" aria-label="Enviar" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.4 20.4 20.85 12.92a1 1 0 0 0 0-1.84L3.4 3.6a.99.99 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z" fill="#fff"/></svg>
+      </button>
+    </footer>
+  </section>
+
+  <!-- Camadas sobre o chat -->
+  <div id="overlay" class="overlay" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Resultados · Teste do Agente Comercial da Cibele</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111B21; margin: 0; background: #F6F7F8; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 32px 0 10px; }
+  p { color: #3B4A54; margin: 6px 0; }
+  .drop { border: 2px dashed #A9B4BA; border-radius: 12px; padding: 22px; text-align: center; background: #fff; margin-top: 16px; }
+  .drop.over { border-color: #1DAA61; background: #F0F7F3; }
+  textarea { width: 100%; min-height: 70px; font: 13px ui-monospace, monospace; border: 1px solid #C9D1D5; border-radius: 8px; padding: 8px; box-sizing: border-box; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 9px 14px; background: #1DAA61; color: #fff; font-weight: 600; cursor: pointer; }
+  button.ghost { background: #E9EDEF; color: #111B21; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .kpi b { display: block; font-size: 26px; margin-top: 2px; }
+  .kpi span { font-size: 13px; color: #667781; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: 14px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #EEF0F1; text-align: left; vertical-align: top; }
+  th { background: #F0F2F5; font-size: 12.5px; color: #54656F; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .ok { color: #0B8A4B; font-weight: 600; } .bad { color: #C0392B; font-weight: 600; } .warn { color: #B9770E; font-weight: 600; }
+  .msgs li { margin: 2px 0; }
+  .muted { color: #8696A0; font-size: 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Resultados do teste de usabilidade</h1>
+  <p>Agente Comercial da Cibele · PBI 7480. Junte aqui os resultados de cada participante: os arquivos <code>resultado_S1.json</code> baixados no fim do teste ou o JSON da propriedade <code>resultado</code> do evento <code>resultado_final</code> no PostHog.</p>
+
+  <div class="drop" id="drop">
+    <p><b>Arraste os arquivos JSON para cá</b> ou <label style="color:#0A8CD8;cursor:pointer;text-decoration:underline">escolha os arquivos<input type="file" id="file" accept=".json,application/json" multiple hidden></label></p>
+    <p class="muted">Os dados ficam só neste navegador. Nada é enviado.</p>
+  </div>
+  <p style="margin-top:14px">Ou cole o JSON de um participante:</p>
+  <textarea id="paste" placeholder='{"participant":"S1", ...}'></textarea>
+  <div class="row"><button id="add">Adicionar</button><button class="ghost" id="csv" disabled>Baixar CSV por missão</button><button class="ghost" id="clear">Limpar</button></div>
+
+  <div id="out"></div>
+</main>
+<script>
+(() => {
+  const TASKS = [['T1','Primeiro acesso'],['T2','Carteira'],['T3','Boleto'],['T4','Boleto de outro cliente'],['T5','Nota fiscal'],['T6','Aviso de preço'],['T7','Criar lembrete'],['T8','Mudar o lembrete'],['T9','Cancelar o lembrete']];
+  const people = new Map();
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const med = a => { const v = a.filter(x => x != null).sort((x, y) => x - y); if (!v.length) return null; const m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+  const avg = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const f1 = x => x == null ? '–' : (Math.round(x * 10) / 10).toLocaleString('pt-BR');
+  const susOf = a => (Array.isArray(a) && a.length === 10 && a.every(Boolean)) ? a.reduce((s, v, i) => s + (i % 2 === 0 ? v - 1 : 5 - v), 0) * 2.5 : null;
+
+  function add(obj) {
+    if (typeof obj === 'string') obj = JSON.parse(obj);
+    if (obj && obj.resultado && typeof obj.resultado === 'string') obj = JSON.parse(obj.resultado);
+    if (!obj || !obj.participant || !Array.isArray(obj.tasks)) throw new Error('JSON sem participante ou tarefas');
+    people.set(obj.participant, obj); render();
+  }
+  function rows() {
+    const out = [];
+    for (const [pid, R] of people) for (const [id] of TASKS) {
+      const t = (R.tasks || []).find(x => x.id === id);
+      out.push({ pid, id, t });
+    }
+    return out;
+  }
+  function render() {
+    const n = people.size; document.getElementById('csv').disabled = !n;
+    if (!n) { document.getElementById('out').innerHTML = ''; return; }
+    const all = rows();
+    const susScores = [...people.values()].map(R => R.susScore != null ? R.susScore : susOf(R.sus));
+    const succ = all.filter(r => r.t && r.t.success).length, tot = all.filter(r => r.t).length;
+    let html = `<h2>Visão geral · ${n} participante${n > 1 ? 's' : ''}</h2><div class="kpis">
+      <div class="kpi"><span>Missões concluídas</span><b>${tot ? Math.round(succ / tot * 100) : 0}%</b><span>${succ} de ${tot}</span></div>
+      <div class="kpi"><span>SUS médio (meta acima de 68)</span><b class="${avg(susScores) > 68 ? 'ok' : 'bad'}">${f1(avg(susScores))}</b></div>
+      <div class="kpi"><span>SEQ médio (meta 5,5 ou mais)</span><b>${f1(avg(all.map(r => r.t && r.t.seq)))}</b></div>
+      <div class="kpi"><span>Mensagens que a Cibele não entendeu</span><b>${all.reduce((s, r) => s + ((r.t && r.t.extra && r.t.extra.naoEntendeu) || 0), 0)}</b></div></div>`;
+    html += `<h2>Por missão</h2><table><thead><tr><th>Missão</th><th class="n">Concluída</th><th class="n">Meta 4 de 5</th><th class="n">Tempo mediano</th><th class="n">SEQ médio</th><th class="n">Toques fora</th><th class="n">Desistências</th></tr></thead><tbody>`;
+    for (const [id, name] of TASKS) {
+      const rs = all.filter(r => r.id === id && r.t);
+      const ok = rs.filter(r => r.t.success).length;
+      const pct = rs.length ? ok / rs.length : 0;
+      html += `<tr><td><b>${id.replace('T','M')}</b> ${esc(name)}</td><td class="n">${ok} de ${rs.length}</td><td class="n ${pct >= 0.8 ? 'ok' : 'bad'}">${pct >= 0.8 ? 'atingida' : 'abaixo'}</td><td class="n">${f1(med(rs.map(r => r.t.durationMs / 1000)))} s</td><td class="n">${f1(avg(rs.map(r => r.t.seq)))}</td><td class="n">${rs.reduce((s, r) => s + (r.t.misclicks || 0), 0)}</td><td class="n">${rs.filter(r => r.t.gaveUp).length}</td></tr>`;
+    }
+    html += `</tbody></table>`;
+    html += `<h2>Por participante</h2><table><thead><tr><th>Código</th>${TASKS.map(([id]) => `<th class="n">${id.replace('T','M')}</th>`).join('')}<th class="n">SUS</th><th>M4 · entendeu a exceção?</th></tr></thead><tbody>`;
+    for (const [pid, R] of people) {
+      const cells = TASKS.map(([id]) => { const t = (R.tasks || []).find(x => x.id === id); if (!t) return '<td class="n muted">–</td>'; return `<td class="n ${t.success ? 'ok' : 'bad'}">${t.success ? 'sim' : 'não'} · ${Math.round((t.durationMs || 0) / 1000)}s · ${t.seq || '–'}</td>`; }).join('');
+      const t4 = (R.tasks || []).find(x => x.id === 'T4'); const c = t4 && t4.extra && t4.extra.compreensao;
+      html += `<tr><td><b>${esc(pid)}</b></td>${cells}<td class="n">${f1(R.susScore != null ? R.susScore : susOf(R.sus))}</td><td>${c ? `<span class="${c.correta ? 'ok' : 'bad'}">${c.correta ? 'sim' : 'não'}</span> · ${esc(c.resposta)}` : '–'}</td></tr>`;
+    }
+    html += `</tbody></table><p class="muted">Cada célula: concluída · tempo · SEQ (1 a 7).</p>`;
+    html += `<h2>Como pediram as coisas (frases digitadas)</h2><table><thead><tr><th>Missão</th><th>Frases</th></tr></thead><tbody>`;
+    for (const [id, name] of TASKS) {
+      const lines = all.filter(r => r.id === id && r.t).flatMap(r => (r.t.messages || []).filter(m => !m.startsWith('[botão]')).map(m => `<li><b>${esc(r.pid)}:</b> ${esc(m)}</li>`));
+      html += `<tr><td><b>${id.replace('T','M')}</b> ${esc(name)}</td><td><ul class="msgs">${lines.join('') || '<li class="muted">Só botões</li>'}</ul></td></tr>`;
+    }
+    html += `</tbody></table>`;
+    html += `<h2>Respostas abertas</h2><table><thead><tr><th>Código</th><th>O que mais ajudou</th><th>O que mudaria</th></tr></thead><tbody>`;
+    for (const [pid, R] of people) html += `<tr><td><b>${esc(pid)}</b></td><td>${esc((R.open || {}).ajudou) || '<span class="muted">–</span>'}</td><td>${esc((R.open || {}).mudaria) || '<span class="muted">–</span>'}</td></tr>`;
+    html += `</tbody></table>`;
+    document.getElementById('out').innerHTML = html;
+  }
+  function csv() {
+    const head = ['participante', 'tarefa', 'concluida', 'desistiu', 'duracao_s', 'seq', 'mensagens', 'toques', 'toques_fora', 'nao_entendeu', 'caminho', 'frases'];
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [head.join(';')];
+    for (const r of rows()) { if (!r.t) continue; const t = r.t; lines.push([r.pid, r.id, t.success ? 1 : 0, t.gaveUp ? 1 : 0, Math.round((t.durationMs || 0) / 1000), t.seq, (t.messages || []).length, t.taps, t.misclicks, (t.extra || {}).naoEntendeu || 0, (t.path || []).join(' > '), (t.messages || []).join(' | ')].map(q).join(';')); }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'resultados_teste_cibele.csv'; a.click();
+  }
+  async function files(list) {
+    for (const f of list) { try { add(await f.text()); } catch (e) { alert(`${f.name}: ${e.message}`); } }
+  }
+  const drop = document.getElementById('drop');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); files(e.dataTransfer.files); });
+  document.getElementById('file').addEventListener('change', e => files(e.target.files));
+  document.getElementById('add').onclick = () => { const v = document.getElementById('paste').value.trim(); if (!v) return; try { add(v); document.getElementById('paste').value = ''; } catch (e) { alert('Não consegui ler esse JSON: ' + e.message); } };
+  document.getElementById('csv').onclick = csv;
+  document.getElementById('clear').onclick = () => { people.clear(); render(); };
+})();
+</script>
+</body>
+</html>
