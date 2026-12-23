@@ -21,7 +21,7 @@ Clientes, produtos, preços e pedidos são fictícios. O login da Microsoft e o 
 4. Em `config.js`, preencha `POSTHOG_KEY` (já preenchida com a chave do projeto "Teste Cibele") e, se a conta for na Europa, troque `POSTHOG_HOST` para `https://eu.i.posthog.com`.
 5. No PostHog, ligue a gravação de sessão: Settings > Session replay > Record user sessions.
 
-Sem a chave, o app funciona do mesmo jeito: o resultado fica no celular e o participante pode baixá-lo no fim, pelo botão "Baixar resultado".
+Sem a chave do PostHog, o app funciona, mas os resultados ficam só no celular de cada participante. Com a chave, nada precisa ser baixado: tudo vai para o PostHog.
 
 ## 2. Publicar o link (GitHub Pages, gratuito)
 
@@ -51,11 +51,11 @@ O participante só toca no link. Nada é instalado. Se quiser, ele pode usar "Ad
 - Activity mostra cada evento: `tarefa_inicio`, `mensagem` (com o texto digitado), `botao`, `tela`, `toque_fora`, `tarefa_fim`, `seq`, `sus`, `resultado_final`.
 - Session replay mostra a gravação de cada sessão.
 
-**Na página `resultados.html`:**
+**Na página `resultados.html`** (ninguém precisa baixar nada no celular):
 
-- Abra `resultados.html` (no mesmo link publicado ou no computador).
-- Para cada participante, abra o evento `resultado_final` no PostHog, copie a propriedade `resultado` e cole na página. Se o participante baixou o arquivo `resultado_S1.json`, arraste o arquivo para a página.
-- A página mostra:
+- O app manda ao PostHog o evento `resultado_parcial` ao fim de cada missão e o `resultado_final` quando a pessoa envia as respostas. Assim, mesmo quem fecha a página no meio deixa o que já fez.
+- No PostHog, em Activity › Events, filtre os eventos `resultado_final` e `resultado_parcial` no período do teste e exporte em CSV.
+- Arraste o CSV para `resultados.html`. A página fica com o resultado mais completo de cada participante e mostra:
   - sucesso por missão, com a meta de 4 de 5;
   - tempo mediano, SEQ, toques fora do lugar e desistências;
   - SUS por pessoa e médio;

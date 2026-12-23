@@ -33,13 +33,13 @@
 <body>
 <main>
   <h1>Resultados do teste de usabilidade</h1>
-  <p>Agente Comercial da Cibele · PBI 7480. Junte aqui os resultados de cada participante: os arquivos <code>resultado_S1.json</code> baixados no fim do teste ou o JSON da propriedade <code>resultado</code> do evento <code>resultado_final</code> no PostHog.</p>
+  <p>Agente Comercial da Cibele · PBI 7480. Traga os resultados do PostHog: em Activity › Events, filtre os eventos <code>resultado_final</code> e <code>resultado_parcial</code>, exporte em CSV e arraste o arquivo para cá. A página fica com o resultado mais completo de cada participante, mesmo de quem não chegou ao fim.</p>
 
   <div class="drop" id="drop">
-    <p><b>Arraste os arquivos JSON para cá</b> ou <label style="color:#0A8CD8;cursor:pointer;text-decoration:underline">escolha os arquivos<input type="file" id="file" accept=".json,application/json" multiple hidden></label></p>
-    <p class="muted">Os dados ficam só neste navegador. Nada é enviado.</p>
+    <p><b>Arraste o CSV exportado do PostHog para cá</b> ou <label style="color:#0A8CD8;cursor:pointer;text-decoration:underline">escolha o arquivo<input type="file" id="file" accept=".csv,.json,text/csv,application/json" multiple hidden></label></p>
+    <p class="muted">Os dados ficam só neste navegador. Nada é enviado. Se um participante aparecer em mais de um evento, vale o resultado mais completo.</p>
   </div>
-  <p style="margin-top:14px">Ou cole o JSON de um participante:</p>
+  <p style="margin-top:14px">Ou cole o conteúdo da propriedade <code>resultado</code> de um evento:</p>
   <textarea id="paste" placeholder='{"participant":"S1", ...}'></textarea>
   <div class="row"><button id="add">Adicionar</button><button class="ghost" id="csv" disabled>Baixar CSV por missão</button><button class="ghost" id="clear">Limpar</button></div>
 
@@ -55,11 +55,49 @@
   const f1 = x => x == null ? '–' : (Math.round(x * 10) / 10).toLocaleString('pt-BR');
   const susOf = a => (Array.isArray(a) && a.length === 10 && a.every(Boolean)) ? a.reduce((s, v, i) => s + (i % 2 === 0 ? v - 1 : 5 - v), 0) * 2.5 : null;
 
-  function add(obj) {
-    if (typeof obj === 'string') obj = JSON.parse(obj);
-    if (obj && obj.resultado && typeof obj.resultado === 'string') obj = JSON.parse(obj.resultado);
-    if (!obj || !obj.participant || !Array.isArray(obj.tasks)) throw new Error('JSON sem participante ou tarefas');
-    people.set(obj.participant, obj); render();
+  // Acha resultados dentro de qualquer coisa: o objeto do resultado, um evento com properties.resultado,
+  // ou o texto da propriedade "resultado"
+  function dig(v, out) {
+    if (v == null) return;
+    if (typeof v === 'string') {
+      const t = v.trim();
+      if (t.startsWith('{') && t.includes('participant')) { try { dig(JSON.parse(t), out); } catch (e) { /* não é JSON */ } }
+      return;
+    }
+    if (typeof v !== 'object') return;
+    if (v.participant && Array.isArray(v.tasks)) { out.push(v); return; }
+    for (const k of Object.keys(v)) dig(v[k], out);
+  }
+  function better(a, b) { // fica com o resultado mais completo
+    if (!a) return b;
+    if (!!b.finishedAt !== !!a.finishedAt) return b.finishedAt ? b : a;
+    const done = x => (x.tasks || []).filter(t => t.endedAt).length;
+    return done(b) >= done(a) ? b : a;
+  }
+  function addAll(list) {
+    if (!list.length) throw new Error('nenhum resultado encontrado');
+    for (const o of list) people.set(o.participant, better(people.get(o.participant), o));
+    render();
+  }
+  function add(text) { const out = []; dig(text, out); addAll(out); }
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',' || c === ';') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  function addFileText(name, text) {
+    const out = [];
+    if (/\.csv$/i.test(name) || !text.trim().startsWith('{')) parseCSV(text).forEach(r => r.forEach(c => dig(c, out)));
+    else dig(text, out);
+    addAll(out);
   }
   function rows() {
     const out = [];
@@ -116,7 +154,7 @@
     a.download = 'resultados_teste_cibele.csv'; a.click();
   }
   async function files(list) {
-    for (const f of list) { try { add(await f.text()); } catch (e) { alert(`${f.name}: ${e.message}`); } }
+    for (const f of list) { try { addFileText(f.name, await f.text()); } catch (e) { alert(`${f.name}: ${e.message}`); } }
   }
   const drop = document.getElementById('drop');
   drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });

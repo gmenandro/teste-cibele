@@ -640,8 +640,16 @@
   function onSeq(v, btn) {
     btn.classList.add('sel');
     cur.seq = v; log('seq', { tarefa: cur.id, nota: v });
+    snapshot('missao_' + cur.id);
     delete cur._t; save();
     setTimeout(() => { if (taskIdx + 1 < TASKS.length) showTask(taskIdx + 1); else susIntro(); }, 250);
+  }
+
+  // Manda ao PostHog o resultado até aqui (sem a lista de eventos, que já vai um a um).
+  // Assim, se a pessoa fechar a página antes do fim, o que ela fez não se perde.
+  function snapshot(etapa) {
+    if (!ph) return;
+    try { const { events, ...semEventos } = R; ph.capture('resultado_parcial', { etapa, resultado: JSON.stringify(semEventos) }); } catch (e) { /* sem rede */ }
   }
 
   // ---------- SUS e perguntas finais ----------
@@ -669,6 +677,7 @@
     const back = el.querySelector('[data-sheet=back]'); if (back) back.onclick = () => susStep(i - 1);
   }
   function openQs() {
+    snapshot('sus');
     const el = openSheet(`
       <span class="kicker">Para terminar (opcional)</span>
       <h2>O que mais te ajudou na Cibele neste teste?</h2>
@@ -696,23 +705,14 @@
     if (ph) { try { ph.capture('resultado_final', { resumo, resultado: JSON.stringify(R) }); } catch (e) { /* sem rede */ } }
     let sent = !!ph;
     if (CFG.WEBHOOK_URL) {
-      try { await fetch(CFG.WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(R) }); sent = true; } catch (e) { /* segue com o download */ }
+      try { await fetch(CFG.WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(R) }); sent = true; } catch (e) { /* o PostHog já recebeu */ }
     }
     save();
-    const el = openSheet(`
+    openSheet(`
       <div class="done-check"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1DAA61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h2 style="text-align:center">Obrigado!</h2>
       <p style="text-align:center">Suas respostas vão direto para a próxima rodada de ajustes da Cibele.</p>
-      ${sent ? '' : '<p style="text-align:center;font-size:14px">Avise quem está conduzindo o teste antes de fechar esta página.</p>'}
-      ${CFG.MOSTRAR_DOWNLOAD !== false ? '<button class="secondary" data-sheet="dl">Baixar resultado (para o facilitador)</button>' : ''}`, true);
-    const dl = el.querySelector('[data-sheet=dl]');
-    if (dl) dl.onclick = () => {
-      const blob = new Blob([JSON.stringify(R, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = `resultado_${R.participant || 'participante'}.json`;
-      document.body.appendChild(a); a.click(); a.remove();
-      log('resultado_baixado');
-    };
+      ${sent ? '' : '<p style="text-align:center;font-size:14px">Avise quem está conduzindo o teste antes de fechar esta página.</p>'}`, true);
   }
 
   // ---------- eventos da interface ----------
